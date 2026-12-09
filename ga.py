@@ -67,14 +67,19 @@ def mutate(ch, pm):
     return repair([1 - g if random.random() < pm else g for g in ch])
 
 
-def run_ga(fitness, N=10, k=4, generations=15, pm=1 / 12, seed=0, verbose=True):
+def run_ga(fitness, N=10, k=4, generations=15, pm=1 / 12, seed=0, verbose=True,
+           selection="roulette", elitism=False):
     """
     fitness(B, act) -> float >= 0 (validation macro-F1).
     N : population size
     k : offspring per generation; age-based selection removes the k OLDEST
         individuals, so each individual lives about N/k generations.
+    selection / elitism: only used for ablation tests (defaults = assignment spec).
+      selection="uniform" picks parents uniformly at random (no fitness pressure);
+      elitism=True protects the current best individual from age-based removal.
     Returns (best (B, act) in the LAST generation, per-generation log).
     """
+    pick = roulette if selection == "roulette" else (lambda p, f: p[np.random.randint(len(p))])
     random.seed(seed)
     np.random.seed(seed)
     pop = [random_individual() for _ in range(N)]
@@ -101,13 +106,17 @@ def run_ga(fitness, N=10, k=4, generations=15, pm=1 / 12, seed=0, verbose=True):
         # 1) Parent selection (roulette) + one-point crossover + mutation
         kids = []
         while len(kids) < k:
-            c1, c2 = one_point_crossover(roulette(pop, fits), roulette(pop, fits))
+            c1, c2 = one_point_crossover(pick(pop, fits), pick(pop, fits))
             kids += [mutate(c1, pm), mutate(c2, pm)]
         kids = kids[:k]
         kid_fits = [fitness(*decode(c)) for c in kids]
 
         # 2) Age-based survivor selection: the k oldest die (ties broken randomly)
         order = sorted(range(N), key=lambda i: (-ages[i], random.random()))
+        if elitism:                                   # ablation only
+            b = int(np.argmax(fits))
+            order.remove(b)
+            order.append(b)                           # best is never among the k removed
         keep = order[k:]
         pop = [pop[i] for i in keep] + kids
         fits = [fits[i] for i in keep] + kid_fits
