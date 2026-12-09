@@ -2,7 +2,7 @@
 # The real fitness (val F1) is expensive and noisy and its true optimum is unknown,
 # so we plug a cheap synthetic fitness with a known optimum into the SAME
 # run_ga / BO code and compare against random search and against ablations.
-# Usage (from the project root):  python tests/test_synthetic_search.py
+# Usage:  python tests/test_synthetic_search.py
 import os
 import random
 import sys

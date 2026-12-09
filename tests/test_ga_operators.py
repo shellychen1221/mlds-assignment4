@@ -1,6 +1,6 @@
 # tests/test_ga_operators.py - Statistical / invariant tests of the GA building blocks.
 # No neural-network training: runs in a few seconds.
-# Usage (from the project root):  python tests/test_ga_operators.py
+# Usage:  python tests/test_ga_operators.py
 import os
 import random
 import sys
