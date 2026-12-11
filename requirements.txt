@@ -1,5 +1,6 @@
 torch
 numpy
 scikit-learn
+scipy
 matplotlib
 bayesian-optimization
